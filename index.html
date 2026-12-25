@@ -8,7 +8,11 @@
   <script type="module" src="src/app.mjs"></script>
 </head>
 <body>
-  <header><strong>BlueDevil<span>Draft</span></strong> <small id="source">Independent student project · Fictional schedule</small></header>
+  <header><strong><svg width="30" height="30" viewBox="0 0 30 30" fill="none" aria-hidden="true">
+    <rect x="2" y="4" width="26" height="24" rx="5" stroke="white" stroke-width="2"/>
+    <path d="M9 2v5m12-5v5M3 11h24" stroke="white" stroke-width="2" stroke-linecap="round"/>
+    <path d="M8 17h5m4 5h5" stroke="#84c6ff" stroke-width="4" stroke-linecap="round"/>
+  </svg>BlueDevil<span>Draft</span></strong> <small id="source">Fictional schedule · Demo</small></header>
   <main>
     <nav>
       <h1>Find a backup</h1>
@@ -16,7 +20,7 @@
       <button id="undo" disabled>Undo</button>
       <button id="reset">Reset</button>
     </nav>
-    <p>Pick a class to replace. Lock any classes you need to keep.</p>
+    <p>Choose a class on the calendar, then select a backup to preview the changes.</p>
     <details id="coverage">
       <summary>Check backup coverage</summary>
       <p>What if you lose one section? Each check keeps your other locks and uses only open replacements. Counts reflect the sections entered here. Select an unlocked class to compare its open backups.</p>
@@ -31,21 +35,23 @@
       <aside>
         <label for="group">Replace a section</label>
         <select id="group"></select>
+        <div class="lock-label">Lock classes to keep</div>
         <div id="locks"></div>
         <label><input id="open" type="checkbox"> Only use open sections for swaps</label>
-        <label class="preference">Break ties between similar backups
+        <label class="preference">Time preference for tied options
           <select id="preference">
             <option value="">No time preference</option>
             <option value="early">Earlier starts first</option>
             <option value="late">Later starts first</option>
           </select>
         </label>
+        <div id="count" aria-live="polite"></div>
         <div id="results"></div>
         <div id="changes" aria-live="polite"></div>
         <button id="apply">Apply to plan</button>
       </aside>
     </div>
-    <footer>Checks times and entered pairings only. Verify enrollment in DukeHub. The demo resets on refresh.</footer>
+    <footer>Independent student project. Checks times and entered pairings only. Verify enrollment in DukeHub. The demo resets on refresh.</footer>
   </main>
   <dialog id="editor" aria-labelledby="editorTitle">
     <form id="schedule">

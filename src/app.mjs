@@ -85,7 +85,11 @@ function calendar(plan, alternatives) {
       } else if (!current.includes(section)) {
         block.className = section.id === target ? 'new' : 'moved';
       } else if (overview && section.group === active) block.className = 'original';
-      if (!backup && locked.has(section.group)) block.textContent += ' •';
+      if (!backup && !block.className) block.className = 'held';
+      if (!backup && locked.has(section.group)) {
+        block.setAttribute('data-locked', 'true');
+        block.setAttribute('aria-label', block.title + ' · Locked');
+      }
     }
   }
   week.style.minWidth = minWidth + 'px';
@@ -141,6 +145,9 @@ function render() {
   const results = rank(candidates.map(s => ({
     section: s, result: repair(sections, current, s, { locked, openOnly })
   })), current, el('preference').value);
+  const viable = results.filter(item => item.result).length;
+  el('count').textContent = locked.has(active) ? 'Section locked' :
+    viable + ' of ' + results.length + ' backups fit';
   const list = el('results');
   list.replaceChildren();
   if (locked.has(active)) add(list, 'p', 'Unlock this class to replace it.');
@@ -169,7 +176,10 @@ function render() {
     : 'Solid blue indicates the replacement. Dashed outlines mark other moves.';
   const choice = results.find(item => item.section.id === target)?.result;
   el('title').textContent = overview ? active + ' backups' : choice && !before ? 'Swap preview' : 'Current week';
-  el('compare').hidden = overview;
+  el('compare').hidden = overview || !choice;
+  if (!overview && (!choice || before)) {
+    el('legend').textContent = 'Select a class to see its backups. A lock marks a section that must stay in place.';
+  }
   el('compare').disabled = !choice;
   el('compare').textContent = before ? 'Show preview' : 'Before swap';
   calendar(choice && !before ? choice.plan : current, results);
