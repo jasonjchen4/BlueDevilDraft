@@ -57,3 +57,9 @@ The app stores one personal plan at a time. Clearing site data removes it. Avoid
 ## Understand a blocked backup
 
 With open swaps enabled, lock Design in the demo. S2 now suggests unlocking Design because the only open lab requires a different lecture. S3 would need a full Writing section. The planner retries the search with one restriction removed before recommending a single change. It leaves your locks and filters in place. A preview that moves into a full section shows a warning.
+
+## Compare the alternatives
+
+Pick a course and select **See all backups**. The dark block is your current section. Alternatives share the calendar with your existing week. Blocks that overlap use separate lanes. Choose a backup to preview the complete repaired week before applying it.
+
+The list orders alternatives by fewest additional moves, then favors plans with no new full sections. The time preference breaks remaining ties by the backup's first start time. Blocked sections appear last. Filters, locks and time preference are temporary.

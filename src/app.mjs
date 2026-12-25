@@ -1,3 +1,4 @@
+import { layoutDay, describe, rank } from './compare.mjs';
 import { repair, explainBlock } from './solver.mjs';
 import { setupEditor } from './editor.mjs';
 import { sections as demo, initial, days } from './demo.mjs';
@@ -22,6 +23,7 @@ let current = initial.map(get);
 let active = 'Studio';
 let target = 'S2';
 let before = false;
+let overview = false;
 const undo = [];
 const locked = new Set();
 
@@ -32,7 +34,14 @@ function select(group) {
   render();
 }
 
-function calendar(plan) {
+function preview(section) {
+  target = section.id;
+  overview = false;
+  before = false;
+  render();
+}
+
+function calendar(plan, alternatives) {
   const week = el('week');
   week.replaceChildren();
   add(week, 'div', '');
@@ -42,22 +51,44 @@ function calendar(plan) {
   const first = Math.min(8, ...times.map(m => Math.floor(m.start / 60)));
   const last = Math.max(18, ...times.map(m => Math.ceil(m.end / 60)));
   for (let h = first; h < last; h++) add(hours, 'small', h + ':00');
+  const widths = ['45px'];
+  let minWidth = 45;
   for (const day of days) {
     const col = add(week, 'div', '');
     col.className = 'day';
     col.style.height = (last - first) * 52 + 'px';
-    plan.forEach((section, i) => {
-      for (const m of section.meetings.filter(m => m.day === day)) {
-        const text = section.group + ' ' + label(section) + '\n' + clock(m.start) + '–' + clock(m.end);
-        const block = add(col, 'button', text, () => select(section.group));
-        block.title = text;
-        block.style.top = (m.start - first * 60) * 100 / ((last - first) * 60) + '%';
-        block.style.height = (m.end - m.start) * 100 / ((last - first) * 60) + '%';
-        if (section !== current[i]) block.className = section.id === target ? 'new' : 'moved';
-        if (locked.has(section.group)) block.textContent += ' •';
-      }
-    });
+    const entries = plan.map(section => ({ section }));
+    if (overview) entries.push(...alternatives.map(item => ({ ...item, backup: true })));
+    const meetings = entries.flatMap(entry => entry.section.meetings
+      .filter(m => m.day === day).map(m => ({ ...entry, ...m })));
+    const blocks = layoutDay(meetings);
+    const lanes = Math.max(1, ...blocks.map(m => m.count));
+    minWidth += Math.max(115, lanes * 90);
+    widths.push('minmax(' + Math.max(115, lanes * 90) + 'px, 1fr)');
+    for (const m of blocks) {
+      const { section, backup, result, lane, count } = m;
+      const { status, tone } = backup ? describe(result, current) : {};
+      const range = clock(m.start) + '–' + clock(m.end);
+      const name = section.group + ' ' + label(section);
+      const text = backup ? label(section) + '\n' + status : name + '\n' + range;
+      const block = add(col, 'button', text, () => backup ? preview(section) : select(section.group));
+      block.title = name + ' · ' + day + ' ' + range + (backup ? ' · ' + status : '');
+      block.setAttribute('aria-label', block.title);
+      block.style.left = 'calc(' + lane * 100 / count + '% + 2px)';
+      block.style.width = 'calc(' + 100 / count + '% - 4px)';
+      block.style.top = (m.start - first * 60) * 100 / ((last - first) * 60) + '%';
+      block.style.height = (m.end - m.start) * 100 / ((last - first) * 60) + '%';
+      if (backup) {
+        block.className = 'backup ' + tone;
+        block.disabled = !result;
+      } else if (!current.includes(section)) {
+        block.className = section.id === target ? 'new' : 'moved';
+      } else if (overview && section.group === active) block.className = 'original';
+      if (!backup && locked.has(section.group)) block.textContent += ' •';
+    }
   }
+  week.style.minWidth = minWidth + 'px';
+  week.style.gridTemplateColumns = widths.join(' ');
 }
 
 function render() {
@@ -80,33 +111,41 @@ function render() {
   const openOnly = el('open').checked;
   const candidates = sections.filter(s => s.group === active && !current.includes(s)
     && (!openOnly || s.seats > 0));
-  const results = candidates.map(s => ({
+  const results = rank(candidates.map(s => ({
     section: s, result: repair(sections, current, s, { locked, openOnly })
-  })).sort((a,b) => (a.result?.moves ?? Infinity) - (b.result?.moves ?? Infinity));
+  })), current, el('preference').value);
   const list = el('results');
   list.replaceChildren();
   if (locked.has(active)) add(list, 'p', 'Unlock this class to replace it.');
   else if (!results.length) add(list, 'p', 'No other sections match these filters.');
   else for (const { section, result } of results) {
-    const row = add(list, 'button', label(section) + ' · ' + slot(section), () => {
-      target = section.id;
-      before = false;
-      render();
-    });
+    const row = add(list, 'button', label(section) + ' · ' + slot(section), () => preview(section));
     row.disabled = !result;
     row.setAttribute('aria-pressed', String(target === section.id && !!result));
     const cost = !result ? 'Blocked' : result.moves ? 'Move ' + result.moves + ' more' : 'Fits directly';
     add(row, 'small', cost + ' · ' + (section.seats ? (section.code ? 'Open' : section.seats + ' open') : 'Full'));
+    if (result && section.seats && describe(result, current).tone === 'full') {
+      add(row, 'span', 'Requires a full section').className = 'reason';
+    }
     if (!result) {
       const reason = add(row, 'span', explainBlock(sections, current, section, { locked, openOnly }));
       reason.className = 'reason';
     }
   }
+  const showAll = el('overview');
+  showAll.disabled = locked.has(active) || !results.length;
+  if (showAll.disabled) overview = false;
+  showAll.setAttribute('aria-pressed', String(overview));
+  showAll.textContent = overview ? 'Show current week' : 'See all backups';
+  el('legend').textContent = overview
+    ? 'Choose a backup to preview it. +1 move means one other section changes. Full means the swap needs a full section.'
+    : 'Solid blue indicates the replacement. Dashed outlines mark other moves.';
   const choice = results.find(item => item.section.id === target)?.result;
-  el('title').textContent = choice && !before ? 'Swap preview' : 'Current week';
+  el('title').textContent = overview ? active + ' backups' : choice && !before ? 'Swap preview' : 'Current week';
+  el('compare').hidden = overview;
   el('compare').disabled = !choice;
   el('compare').textContent = before ? 'Show preview' : 'Before swap';
-  calendar(choice && !before ? choice.plan : current);
+  calendar(choice && !before ? choice.plan : current, results);
   el('changes').replaceChildren();
   const changed = new Set();
   if (choice) choice.plan.forEach((s, i) => {
@@ -135,12 +174,20 @@ function render() {
   };
 }
 
+el('overview').onclick = () => {
+  overview = !overview;
+  target = null;
+  before = false;
+  render();
+};
+el('preference').onchange = render;
 el('group').onchange = event => select(event.target.value);
 el('open').onchange = () => { before = false; render(); };
 el('compare').onclick = () => { before = !before; render(); };
 el('undo').onclick = () => { current = undo.pop(); editor?.update(current); select(active); };
 if (el('editor')?.showModal) {
   editor = setupEditor(plan => {
+    overview = false;
     sections = plan.sections;
     current = plan.current;
     locked.clear();
