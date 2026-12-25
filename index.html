@@ -57,6 +57,16 @@
     <form id="schedule">
       <nav><h2 id="editorTitle">My schedule</h2><button type="button" id="cancel">Cancel</button></nav>
       <p>Add lectures and labs separately. Pick one primary section per group. Other sections become backups. Link a lab only if it requires a specific lecture.</p>
+      <details id="paste">
+        <summary>Paste DukeHub sections</summary>
+        <p>Copy one course at a time from Class Search, including dates and seat counts. Use the same term throughout. Only weekday sections with one meeting pattern are supported. Check the results and set any required pairings yourself.</p>
+        <label>Course name <input id="courseName" maxlength="28" placeholder="e.g. ECE 110L"></label>
+        <label for="rows">Section rows</label>
+        <textarea id="rows" rows="5" autocomplete="off" spellcheck="false" placeholder="001 - LEC (1234) MoWe 9:00 am 10:15 am 01/06 - 04/21 Open 3/20"></textarea>
+        <button type="button" id="importRows">Add to draft</button>
+        <div id="pasteError" role="alert"></div>
+      </details>
+      <div id="imported" role="status"></div>
       <div id="courses"></div>
       <button type="button" id="addCourse">+ Add course or lab</button>
       <div class="actions">

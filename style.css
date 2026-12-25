@@ -125,3 +125,9 @@ aside > label:first-child { font-weight: 650; font-size: 16px }
   main > nav { gap: 6px }
   #locks button { min-height: 36px }
 }
+#paste { margin-bottom: 14px; background: #f3f7ff; padding: 12px; border-radius: 8px }
+#paste summary { cursor: pointer; color: #1648a3; font-weight: 600 }
+#paste label { display: block; margin: 10px 0 4px }
+#rows { display: block; width: 100%; padding: 8px; margin-bottom: 10px; border: 1px solid #aebdd4; border-radius: 6px; resize: vertical }
+#pasteError { color: #a32612 }
+#imported:not(:empty) { color: #12624b; margin-bottom: 12px }
