@@ -137,3 +137,17 @@ test('every suggested unlock or filter change actually unblocks the demo swap', 
   }
   assert.ok(suggestions > 0);
 });
+
+test('equal-cost plans still compete on favorite sections', () => {
+  const alternative = { ...get('L3'), id: 'L4', seats: 0 };
+  const result = repair([...sections, alternative], current, get('S2'), {
+    favorites: new Set(['L4'])
+  });
+  assert.equal(result.moves, 1);
+  assert.equal(result.preferred, 1);
+  assert.ok(result.plan.includes(alternative));
+});
+
+test('a component name inherited from Object is not a pairing rule', () => {
+  assert.equal(compatible(get('L2'), { ...get('D2'), group: 'constructor' }), true);
+});
