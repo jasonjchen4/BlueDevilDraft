@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>BlueDevilDraft · Backup planner</title>
+  <link rel="stylesheet" href="style.css">
+  <script type="module" src="src/app.mjs"></script>
+</head>
+<body>
+  <header><strong>BlueDevil<span>Draft</span></strong> <small>Independent student project · Fictional schedule</small></header>
+  <main>
+    <nav>
+      <h1>Find a backup</h1>
+      <button id="undo" disabled>Undo</button>
+      <button id="reset">Reset</button>
+    </nav>
+    <p>Pick a class to replace. Lock any classes you need to keep.</p>
+    <div class="layout">
+      <article>
+        <nav><h2 id="title">Current week</h2><button id="compare">Before swap</button></nav>
+        <div class="scroll"><div id="week"></div></div>
+        <footer>Solid blue indicates the replacement. Dashed outlines mark other moves.</footer>
+      </article>
+      <aside>
+        <label for="group">Replace a section</label>
+        <select id="group"></select>
+        <div id="locks"></div>
+        <label><input id="open" type="checkbox"> Only use open sections for swaps</label>
+        <div id="results"></div>
+        <div id="changes" aria-live="polite"></div>
+        <button id="apply">Apply to plan</button>
+      </aside>
+    </div>
+    <footer>This demo checks meeting times only. It does not register you for classes. Changes last until you refresh.</footer>
+  </main>
+</body>
+</html>

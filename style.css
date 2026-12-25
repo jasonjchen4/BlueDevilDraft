@@ -1,0 +1,41 @@
+* { box-sizing: border-box }
+body { margin: 0; color: #152342; background: #f5f7fb; font: 15px/1.45 system-ui,sans-serif }
+header,nav { display: flex; align-items: center; gap: 10px }
+header { background: #0b2253; color: white; padding: 18px max(4%, calc(50% - 660px)); justify-content: space-between }
+strong { font-size: 21px; letter-spacing: -1px }
+header span { color: #93bdff }
+main { width: 92%; max-width: 1320px; margin: 32px auto }
+h1,h2 { margin: 0 auto 0 0; letter-spacing: -.04em }
+h2 { font-size: 20px }
+p,footer { color: #53607a; margin: 8px 0 20px }
+footer { font-size: 13px; margin: 16px 0 0 }
+.layout { display: grid; grid-template-columns: minmax(0,1fr) 330px; gap: 18px; align-items: start }
+article,aside { background: white; border: 1px solid #dbe1ed; padding: 18px; border-radius: 12px }
+button,select { font: inherit; color: inherit; cursor: pointer; background: white; padding: 7px 10px; border: 1px solid #cbd5e5; border-radius: 6px }
+button:hover:enabled,button[aria-pressed=true] { background: #eef4ff; border-color: #1854ce; color: #134093 }
+button:disabled { opacity: .55; cursor: default }
+.scroll { overflow-x: auto }
+#week { min-width: 680px; display: grid; grid-template-columns: 45px repeat(5,1fr); margin-top: 18px }
+#week b { text-align: center; padding: 9px; font-size: 13px }
+#week small { display: block; height: 52px; color: #5a6781 }
+.day { position: relative; height: 520px; border-left: 1px solid #e0e6f1;
+  background: repeating-linear-gradient(#e1e8f3 0 1px,transparent 1px 52px) }
+.day button { position: absolute; left: 2%; width: 96%; text-align: left; font-size: 12px;
+  line-height: 1.25; white-space: pre-line; background: #e5edfa; border: 0; padding: 4px }
+.day button.moved { background: #fff3d9; border: 2px dashed #a06200 }
+.day button.new,#apply { background: #194fc4; color: white }
+select,#apply { display: block; width: 100%; margin-top: 8px }
+#locks { display: flex; flex-wrap: wrap; gap: 4px; margin: 12px 0 }
+#locks button { font-size: 12px; padding: 5px 7px }
+#locks button[aria-pressed=true]::before { content: 'Locked · ' }
+label { font-size: 14px }
+#results { margin-top: 12px; display: grid; gap: 5px }
+#results button { text-align: left }
+#results small { float: right; font-size: 12px; margin-top: 2px }
+#changes { margin: 14px 0; font-size: 14px; line-height: 1.7 }
+@media(max-width: 990px) {
+  .layout { grid-template-columns: 100% }
+  nav { flex-wrap: wrap }
+  header small { text-align: right; max-width: 45% }
+  main { margin: 16px auto }
+}

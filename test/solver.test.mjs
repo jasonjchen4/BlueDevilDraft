@@ -1,0 +1,68 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { sections, initial } from '../src/demo.mjs';
+import { repair, overlaps } from '../src/solver.mjs';
+
+const get = id => sections.find(s => s.id === id);
+const current = initial.map(get);
+const swap = (id, settings) => repair(sections, current, get(id), settings);
+
+test('an open replacement may leave full held sections alone', () => {
+  assert.equal(swap('W2', { openOnly: true }), null);
+  assert.equal(swap('A2', { openOnly: true }).moves, 0);
+  assert.equal(swap('S4').moves, 0);
+});
+
+test('S2 has a one-move repair, or a two-move cascade with open seats only', () => {
+  assert.deepEqual(swap('S2').plan.map(s => s.id), ['S2','L3','A1','W1','R1']);
+  const plan = swap('S2', { openOnly: true });
+  assert.equal(plan.moves, 2);
+  assert.deepEqual(plan.plan.map(s => s.id), ['S2','L2','A2','W1','R1']);
+  assert.equal(swap('S2', { locked: new Set(['Design lab']) }), null);
+  assert.equal(swap('S2', { excluded: new Set(['L2','L3']) }), null);
+  assert.equal(swap('S2', { locked: new Set(['Studio']) }), null);
+});
+
+test('adjacent meetings are allowed, including a second weekday', () => {
+  assert.equal(overlaps(get('S5'),get('W2')),false);
+  assert.equal(overlaps(get('S3'),get('W1')),true);
+});
+
+// Independent oracle checks every complete choice with a minute-by-minute timetable.
+function reference(target, openOnly, locked) {
+  let min = Infinity;
+  function visit(i, plan) {
+    if (i === current.length) {
+      const occupied = new Set();
+      for (const s of plan) for (const m of s.meetings) {
+        for (let t = m.start; t < m.end; t++) {
+          const key = m.day + t;
+          if (occupied.has(key)) return;
+          occupied.add(key);
+        }
+      }
+      min = Math.min(min, plan.filter((s, j) => s !== current[j] && s !== target).length);
+      return;
+    }
+    const old = current[i];
+    for (const s of sections) {
+      if (s.group !== old.group || (s.group === target.group && s !== target)) continue;
+      if (s !== old && (locked.has(s.group) || (openOnly && !s.seats))) continue;
+      visit(i + 1, [...plan, s]);
+    }
+  }
+  visit(0, []);
+  return min;
+}
+
+test('every alternative matches exhaustive search with each lock and availability filter', () => {
+  for (const target of sections.filter(s => !current.includes(s))) {
+    for (const openOnly of [false,true]) {
+      for (const group of [null,...current.map(s => s.group)]) {
+        const locked = new Set(group ? [group] : []);
+        const actual = swap(target.id, { openOnly, locked });
+        assert.equal(actual?.moves ?? Infinity, reference(target, openOnly, locked), target.id);
+      }
+    }
+  }
+});
