@@ -63,3 +63,9 @@ With open swaps enabled, lock Design in the demo. S2 now suggests unlocking Desi
 Pick a course and select **See all backups**. The dark block is your current section. Alternatives share the calendar with your existing week. Blocks that overlap use separate lanes. Choose a backup to preview the complete repaired week before applying it.
 
 The list orders alternatives by fewest additional moves, then favors plans with no new full sections. The time preference breaks remaining ties by the backup's first start time. Blocked sections appear last. Filters, locks and time preference are temporary.
+
+## Check backup coverage
+
+Expand **Check backup coverage** to simulate losing each current section separately. The report counts distinct replacement sections with at least one feasible open plan, starting with the fewest options. A class with three possible backup sections counts as three even if several schedules work for each.
+
+Each simulation ignores the lost section's own lock and preserves all other locks. Selecting an unlocked row switches the planner to open-only comparisons. These counts describe manually entered options. They do not predict registration odds, handle simultaneous losses or verify live seats.
