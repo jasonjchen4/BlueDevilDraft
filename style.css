@@ -79,3 +79,12 @@ article nav { flex-wrap: wrap }
   .scroll { scrollbar-width: thin }
   .scroll::before { content: 'Scroll horizontally to see the full week →'; display: block; margin-top: 10px; color: #53607a; font-size: 12px }
 }
+#coverage { margin-bottom: 18px; border-block: 1px solid #dbe1ed; padding: 12px 0 }
+#coverage summary { color: #17499f; cursor: pointer; font-weight: 600 }
+#coverage p { font-size: 14px; margin-bottom: 12px }
+#report { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 195px), 1fr)); gap: 6px }
+#report button { text-align: left; overflow-wrap: anywhere; font-weight: 600 }
+#report span { display: block; font-weight: 400; font-size: 13px; margin-top: 3px }
+#report button:disabled { opacity: 1; background: #eef1f6 }
+.viable { color: #10654c }
+.gap { color: #8d3c14 }

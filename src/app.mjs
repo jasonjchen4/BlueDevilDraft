@@ -1,3 +1,4 @@
+import { coverage } from './coverage.mjs';
 import { layoutDay, describe, rank } from './compare.mjs';
 import { repair, explainBlock } from './solver.mjs';
 import { setupEditor } from './editor.mjs';
@@ -91,7 +92,33 @@ function calendar(plan, alternatives) {
   week.style.gridTemplateColumns = widths.join(' ');
 }
 
+// Reuse the report across preview changes. Applied swaps and edits replace current.
+let lastReport;
+function reportCoverage() {
+  const lockKey = JSON.stringify([...locked]);
+  if (lastReport?.plan === current && lastReport.lockKey === lockKey) return;
+  lastReport = { plan: current, lockKey };
+  const report = el('report');
+  report.replaceChildren();
+  for (const { held, summary, count } of coverage(sections, current, locked)) {
+    const fixed = locked.has(held.group);
+    const row = add(report, 'button', held.group + ' ' + label(held), () => {
+      el('open').checked = true;
+      overview = true;
+      select(held.group);
+      el('title').scrollIntoView({block: 'start'});
+    });
+    row.disabled = fixed;
+    add(row, 'span', summary + (fixed ? ' · Locked' : '')).className = count ? 'viable' : 'gap';
+  }
+}
+
+el('coverage').ontoggle = () => {
+  if (el('coverage').open) reportCoverage();
+};
+
 function render() {
+  if (el('coverage').open) reportCoverage();
   el('undo').disabled = !undo.length;
   el('group').replaceChildren();
   el('locks').replaceChildren();
