@@ -1,0 +1,25 @@
+# Local settings and credentials
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+
+# Keep real course exports and personal schedules local
+private/
+data/
+raw.json
+sections.json
+*.xlsx
+*.csv
+*.ics
+*.zip
+BlueDevilDraft.html
+
+# Build and editor files
+node_modules/
+dist/
+coverage/
+.DS_Store
+.vscode/
+.vercel/
