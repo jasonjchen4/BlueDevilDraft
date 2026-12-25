@@ -95,11 +95,15 @@ function render() {
   el('compare').textContent = before ? 'Show preview' : 'Before swap';
   calendar(choice && !before ? choice.plan : current);
   el('changes').replaceChildren();
+  const changed = new Set();
   if (choice) choice.plan.forEach((s, i) => {
-    if (s !== current[i]) add(el('changes'), 'div', s.group + ' ' + current[i].id + ' → ' + s.id);
+    if (s === current[i]) return;
+    changed.add(s.group);
+    add(el('changes'), 'div', s.group + ' ' + current[i].id + ' → ' + s.id);
   });
   for (const s of choice?.plan ?? []) {
     for (const [partner, ids] of Object.entries(s.requires ?? {})) {
+      if (!changed.has(s.group) && !changed.has(partner)) continue;
       add(el('changes'), 'small', s.id + ' requires ' + partner + ' ' + ids.join(' or ') + '.');
     }
   }

@@ -32,6 +32,8 @@ test('preview, apply, undo and lock a cascading replacement', async () => {
     ui.compare.onclick();
     ui.apply.onclick();
     assert.match(ui.group.children[0].textContent, /S2/);
+    ui.results.children.find(row => row.textContent.startsWith('S4')).onclick();
+    assert.deepEqual(ui.changes.children.map(node => node.textContent), ['Studio S2 → S4']);
     ui.undo.onclick();
     assert.match(ui.group.children[0].textContent, /S1/);
     ui.locks.children[1].onclick();

@@ -87,3 +87,13 @@ test('unavailable or missing required partners cannot silently pass', () => {
   assert.equal(swap('L2', { excluded: new Set(['D2']) }), null);
   assert.equal(swap('L2', { favorites: new Set(['D1']) }).plan.includes(get('D2')), true);
 });
+
+test('a flexible lab keeps a locked lecture when that lecture is allowed', () => {
+  const locked = new Set(['Design']);
+  for (const requires of [undefined, { Design: ['D2', 'D1'] }]) {
+    const lab = { ...get('L2'), requires };
+    const result = repair(sections, current, lab, { locked });
+    assert.ok(result.plan.includes(get('D1')));
+    assert.equal(result.moves, 1); // Only Algorithms conflicts with L2.
+  }
+});
