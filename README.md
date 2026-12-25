@@ -19,7 +19,7 @@ Visit [localhost:8000](http://localhost:8000). No API key or package installatio
 Studio S1 is full. Preview S2, which meets during Design lab L1.
 
 1. With all sections visible, the planner moves the lab to L3. That lab is full.
-2. Select **Only use open sections for swaps**. Now the lab moves to L2, which forces Algorithms to move from A1 to A2.
+2. Select **Only use open sections for swaps**. Now the lab moves to L2, which forces Algorithms to move from A1 to A2. Lab L2 also requires Design D2, so three other components move.
 3. Lock Design lab. S2 becomes unavailable while S4 still fits directly.
 
 Use **Before swap** to compare weeks and **Undo** to reverse a change. The demo resets when you refresh.
@@ -28,15 +28,15 @@ Use **Before swap** to compare weeks and **Undo** to reverse a change. The demo 
 
 The solver fixes the requested replacement and picks one section for every other component. It tries the components with the fewest options first, keeps existing choices where possible and stops exploring a branch when it already costs more moves than the best solution. A held section can stay in place even if it has since filled.
 
-The test suite compares the minimum number of additional moves against an independent exhaustive minute-by-minute calendar for 9 alternatives, 6 lock configurations and 2 seat filters. The UI test uses simulated controls.
+The test suite compares the minimum number of additional moves against an independent exhaustive minute-by-minute calendar for 10 alternatives, 7 lock configurations and 2 seat filters. The UI test uses simulated controls.
 
 ## Known limits
 
-The demo checks weekly meeting conflicts. It assumes one section per component and ignores travel time, prerequisites, reserved seats and real enrollment rules. Verify any real schedule in DukeHub.
+The demo checks weekly meeting conflicts and explicit partner rules. A section can list the allowed IDs for each required component in its optional `requires` field. A missing partner blocks that choice. It assumes one section per component and ignores travel time, prerequisites, reserved seats and real enrollment rules. Verify any real schedule in DukeHub.
 
 ## Development priorities
 
-- Model linked lectures, labs and discussions.
+- Validate linked lecture and lab rules against an authorized Duke source.
 - Validate section imports and show when availability was last checked.
 - Compare scheduling decisions with students using real registration scenarios.
 
