@@ -1,4 +1,4 @@
-import { repair } from './solver.mjs';
+import { repair, explainBlock } from './solver.mjs';
 import { setupEditor } from './editor.mjs';
 import { sections as demo, initial, days } from './demo.mjs';
 
@@ -97,6 +97,10 @@ function render() {
     row.setAttribute('aria-pressed', String(target === section.id && !!result));
     const cost = !result ? 'Blocked' : result.moves ? 'Move ' + result.moves + ' more' : 'Fits directly';
     add(row, 'small', cost + ' · ' + (section.seats ? (section.code ? 'Open' : section.seats + ' open') : 'Full'));
+    if (!result) {
+      const reason = add(row, 'span', explainBlock(sections, current, section, { locked, openOnly }));
+      reason.className = 'reason';
+    }
   }
   const choice = results.find(item => item.section.id === target)?.result;
   el('title').textContent = choice && !before ? 'Swap preview' : 'Current week';
@@ -113,7 +117,13 @@ function render() {
   for (const s of choice?.plan ?? []) {
     for (const [partner, ids] of Object.entries(s.requires ?? {})) {
       if (!changed.has(s.group) && !changed.has(partner)) continue;
-      add(el('changes'), 'small', label(s) + ' requires ' + partner + ' ' + ids.map(id => label(get(id))).join(' or ') + '.');
+      add(el('changes'), 'small', (s.code ? s.group + ' ' : '') + label(s) + ' requires ' + partner + ' ' + ids.map(id => label(get(id))).join(' or ') + '.');
+    }
+  }
+  for (const section of choice?.plan ?? []) {
+    if (!current.includes(section) && !section.seats) {
+      const warning = add(el('changes'), 'div', section.group + ' ' + label(section) + ' is full. This is a what-if plan.');
+      warning.className = 'warning';
     }
   }
   el('apply').disabled = !choice || before;

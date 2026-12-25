@@ -70,3 +70,28 @@ export function repair(sections, current, target, {
   search(0, 0, 0);
   return best;
 }
+
+// Call only for a failed repair. Each suggestion must produce a complete plan.
+// Relax one setting at a time so the advice is sufficient on its own.
+export function explainBlock(sections, current, target, options = {}) {
+  const { locked = new Set(), openOnly } = options;
+  const attempt = changes => repair(sections, current, target, { ...options, ...changes });
+  const relevant = current.filter(s => locked.has(s.group) && s.group !== target.group);
+  // If the target itself conflicts with a locked choice, unrelated unlocks cannot help.
+  const direct = relevant.filter(s => !compatible(s, target));
+  if (direct.length > 1) return 'Conflicts with locked classes: ' + direct.map(s => s.group).join(', ') + '.';
+  for (const section of direct.length ? direct : relevant) {
+    const remaining = new Set(locked);
+    remaining.delete(section.group);
+    if (attempt({ locked: remaining })) return 'Unlock ' + section.group + ' to make this swap possible.';
+  }
+  if (openOnly && !direct.length && attempt({ openOnly: false })) {
+    return 'A full section is needed. Turn off the open-only filter to preview it.';
+  }
+  if (direct.length) return 'Conflicts with locked ' + direct[0].group + ' and has other constraints.';
+  if (locked.size && attempt({ locked: new Set() })) return 'More than one class needs to be unlocked.';
+  if (locked.size && openOnly && attempt({ locked: new Set(), openOnly: false })) {
+    return 'Requires both unlocking classes and allowing full sections.';
+  }
+  return 'No combination fits the times and section requirements.';
+}

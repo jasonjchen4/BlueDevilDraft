@@ -60,3 +60,6 @@ fieldset nav input { font-weight: 600; flex: 1 }
 .day button { overflow: hidden }
 #group { min-width: 0; max-width: 100% }
 aside { min-width: 0 }
+#results button:disabled { opacity: 1; background: #f7f8fb; color: #53607a }
+.reason { display: block; clear: both; padding-top: 4px; font-size: 13px; line-height: 1.4 }
+.warning { color: #804200; border-left: 3px solid #d98a1c; background: #fff6e4; padding: 6px 10px; margin-top: 6px }
