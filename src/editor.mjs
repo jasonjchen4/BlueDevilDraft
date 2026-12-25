@@ -1,3 +1,4 @@
+import { parseSections } from './import.mjs';
 import { buildPlan } from './plan.mjs';
 import { days } from './demo.mjs';
 
@@ -109,7 +110,43 @@ export function setupEditor(load) {
     links();
   }
 
+  function clearPaste() {
+    el('rows').value = '';
+    el('courseName').value = '';
+    el('pasteError').textContent = '';
+    el('paste').open = false;
+  }
+  dialog.onclose = clearPaste;
+  el('importRows').onclick = () => {
+    try {
+      const name = el('courseName').value.trim();
+      if (!name) throw Error('Enter the course name first.');
+      const parsed = parseSections(el('rows').value);
+      const additions = new Map();
+      for (const { component, ...fields } of parsed) {
+        const title = name + ' ' + component;
+        if (draft.some(group => group.name.trim().toLowerCase() === title.toLowerCase())) {
+          throw Error(title + ' is already in your draft. Edit or remove it before importing again.');
+        }
+        const row = { ...newRow(), ...fields };
+        if (!additions.has(title)) additions.set(title, { name: title, selected: row.id, rows: [] });
+        additions.get(title).rows.push(row);
+      }
+      const first = draft[0];
+      const row = first?.rows[0];
+      if (draft.length === 1 && !first.name && first.rows.length === 1 && !row.code &&
+          !row.days.length && !row.full && row.start === 540 && row.end === 615) draft.pop();
+      draft.push(...additions.values());
+      clearPaste();
+      draw();
+      el('imported').textContent = 'Added ' + parsed.length + ' sections for ' + name +
+        '. The first in each group is primary. Check times, availability and links before saving.';
+    } catch (error) {
+      el('pasteError').textContent = error.message;
+    }
+  };
   el('edit').onclick = () => {
+    el('imported').textContent = '';
     draft = saved ? structuredClone(saved) : [newGroup()];
     draw();
     dialog.showModal();
@@ -123,6 +160,7 @@ export function setupEditor(load) {
   el('schedule').onsubmit = event => {
     event.preventDefault();
     try {
+      if (el('rows').value.trim()) throw Error('Add the pasted rows to the draft or clear the pasted text before saving.');
       const plan = buildPlan(draft);
       persist(draft);
       load(plan);

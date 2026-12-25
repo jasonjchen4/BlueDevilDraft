@@ -69,3 +69,18 @@ The list orders alternatives by fewest additional moves, then favors plans with 
 Expand **Check backup coverage** to simulate losing each current section separately. The report counts distinct replacement sections with at least one feasible open plan, starting with the fewest options. A class with three possible backup sections counts as three even if several schedules work for each.
 
 Each simulation ignores the lost section's own lock and preserves all other locks. Selecting an unlocked row switches the planner to open-only comparisons. These counts describe manually entered options. They do not predict registration odds, handle simultaneous losses or verify live seats.
+
+## Paste sections from Class Search (experimental)
+
+In **Build my schedule** or **Edit schedule**, expand **Paste DukeHub sections**. Enter one course name and paste that course's section rows. Select **Add to draft** and compare the detected count with the original. Check the chosen primary in each group, manually set required pairings, and save. The first row in each component is selected initially, even if full.
+
+Example fictional rows
+
+    001 - LEC (1001) MoWe 9:30 am 10:45 am 01/08 - 04/24 Open 4/30
+    02L - LAB (1002) Fr 12:00 pm 1:20 pm 01/08 - 04/24 Open 0/20
+
+The parser recognizes LEC, LAB and DIS with one weekday time range and a common date range per paste. It keeps section codes, weekday times and a full/open flag. It does not retain the pasted text, course topics, instructors, dates or seat counts. Check term, topics and links manually. Unsupported clipboard formats may leave out rows. This is a snapshot, with no automatic refresh or enrollment action.
+
+## Performance checks
+
+Run `node bench/repair.mjs` for two synthetic cases with seven forced moves and six alternatives per affected group. The second case has two mutually incompatible groups. The benchmark reports medians over seven runs and verifies each answer. Results depend on hardware and schedule structure. Search may still take exponential time.
