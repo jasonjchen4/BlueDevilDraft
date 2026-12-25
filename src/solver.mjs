@@ -8,7 +8,8 @@ export function overlaps(a, b) {
 // Each optional requires entry lists the permitted IDs of one partner group.
 // Test both directions so the order of search never changes the rule.
 function permits(a, b) {
-  const ids = a.requires?.[b.group];
+  if (!a.requires || !Object.hasOwn(a.requires, b.group)) return true;
+  const ids = a.requires[b.group];
   return ids === undefined || ids.includes(b.id);
 }
 
@@ -46,11 +47,33 @@ export function repair(sections, current, target, {
     return { old, options };
   });
   variables.sort((a, b) => a.options.length - b.options.length);
+  // Detect impossible pairs before branching on unrelated groups. Current
+  // sections are first, so compatible groups usually need a single check.
+  for (let i = 0; i < variables.length; i++) {
+    const { options } = variables[i];
+    if (!options.length) return null;
+    for (let j = 0; j < i; j++) {
+      const other = variables[j].options;
+      if (!options.some(a => other.some(b => compatible(a, b)))) return null;
+    }
+  }
+
+  // Optimistic suffix bounds ignore conflicts between remaining groups.
+  // They can safely underestimate moves or overestimate attainable favorites.
+  const minMoves = Array(variables.length + 1).fill(0);
+  const maxFavorites = Array(variables.length + 1).fill(0);
+  for (let i = variables.length - 1; i >= 0; i--) {
+    const { options, old } = variables[i];
+    minMoves[i] = minMoves[i + 1] + Number(options[0].id !== old.id);
+    maxFavorites[i] = maxFavorites[i + 1] + Number(options.some(s => favorites.has(s.id)));
+  }
   const chosen = [target];
   let best = null;
 
   function search(index, moves, preferred) {
-    if (best && moves > best.moves) return;
+    const bound = moves + minMoves[index];
+    if (best && (bound > best.moves ||
+        (bound === best.moves && preferred + maxFavorites[index] <= best.preferred))) return;
     if (index === variables.length) {
       if (!best || moves < best.moves || preferred > best.preferred) {
         const plan = current.map(old => chosen.find(s => s.group === old.group));
