@@ -8,10 +8,11 @@
   <script type="module" src="src/app.mjs"></script>
 </head>
 <body>
-  <header><strong>BlueDevil<span>Draft</span></strong> <small>Independent student project · Fictional schedule</small></header>
+  <header><strong>BlueDevil<span>Draft</span></strong> <small id="source">Independent student project · Fictional schedule</small></header>
   <main>
     <nav>
       <h1>Find a backup</h1>
+      <button id="edit">Build my schedule</button>
       <button id="undo" disabled>Undo</button>
       <button id="reset">Reset</button>
     </nav>
@@ -32,7 +33,20 @@
         <button id="apply">Apply to plan</button>
       </aside>
     </div>
-    <footer>This demo checks times and fictional lab pairings. It does not register you for classes. Changes last until you refresh.</footer>
+    <footer>Checks times and entered pairings only. Verify enrollment in DukeHub. The demo resets on refresh.</footer>
   </main>
+  <dialog id="editor" aria-labelledby="editorTitle">
+    <form id="schedule">
+      <nav><h2 id="editorTitle">My schedule</h2><button type="button" id="cancel">Cancel</button></nav>
+      <p>Add lectures and labs separately. Pick one primary section per group. Other sections become backups. Link a lab only if it requires a specific lecture.</p>
+      <div id="courses"></div>
+      <button type="button" id="addCourse">+ Add course or lab</button>
+      <div class="actions">
+        <div id="issue" role="alert"></div>
+        <span>Saved on this browser only</span>
+        <button id="save">Save schedule</button>
+      </div>
+    </form>
+  </dialog>
 </body>
 </html>
