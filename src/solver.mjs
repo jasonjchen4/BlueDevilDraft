@@ -5,6 +5,17 @@ export function overlaps(a, b) {
   ));
 }
 
+// Each optional requires entry lists the permitted IDs of one partner group.
+// Test both directions so the order of search never changes the rule.
+function permits(a, b) {
+  const ids = a.requires?.[b.group];
+  return ids === undefined || ids.includes(b.id);
+}
+
+export function compatible(a, b) {
+  return !overlaps(a, b) && permits(a, b) && permits(b, a);
+}
+
 // A component is one required choice, such as a lecture or its lab.
 // The selected target replaces the current section in its own component.
 export function repair(sections, current, target, {
@@ -17,6 +28,9 @@ export function repair(sections, current, target, {
   function allowed(section) {
     const held = previous.get(section.group)?.id === section.id;
     if (excluded.has(section.id)) return false;
+    for (const partner of Object.keys(section.requires ?? {})) {
+      if (!previous.has(partner) || partner === section.group) return false;
+    }
     if (locked.has(section.group) && !held) return false;
     return held || !openOnly || section.seats > 0;
   }
@@ -24,7 +38,7 @@ export function repair(sections, current, target, {
 
   const variables = current.filter(s => s.group !== target.group).map(old => {
     const options = sections.filter(candidate =>
-      candidate.group === old.group && allowed(candidate) && !overlaps(candidate, target)
+      candidate.group === old.group && allowed(candidate) && compatible(candidate, target)
     );
     // Keep the original first to find a low-cost bound quickly.
     options.sort((a, b) => Number(b.id === old.id) - Number(a.id === old.id)
@@ -46,7 +60,7 @@ export function repair(sections, current, target, {
     }
     const { old, options } = variables[index];
     for (const section of options) {
-      if (chosen.some(other => overlaps(section, other))) continue;
+      if (chosen.some(other => !compatible(section, other))) continue;
       chosen.push(section);
       search(index + 1, moves + Number(section.id !== old.id),
         preferred + Number(favorites.has(section.id)));

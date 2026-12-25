@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { sections, initial } from '../src/demo.mjs';
-import { repair, overlaps } from '../src/solver.mjs';
+import { repair, overlaps, compatible } from '../src/solver.mjs';
 
 const get = id => sections.find(s => s.id === id);
 const current = initial.map(get);
@@ -13,11 +13,11 @@ test('an open replacement may leave full held sections alone', () => {
   assert.equal(swap('S4').moves, 0);
 });
 
-test('S2 has a one-move repair, or a two-move cascade with open seats only', () => {
-  assert.deepEqual(swap('S2').plan.map(s => s.id), ['S2','L3','A1','W1','R1']);
+test('S2 has a one-move repair, or a three-move cascade with open seats only', () => {
+  assert.deepEqual(swap('S2').plan.map(s => s.id), ['S2','L3','A1','W1','D1','R1']);
   const plan = swap('S2', { openOnly: true });
-  assert.equal(plan.moves, 2);
-  assert.deepEqual(plan.plan.map(s => s.id), ['S2','L2','A2','W1','R1']);
+  assert.equal(plan.moves, 3);
+  assert.deepEqual(plan.plan.map(s => s.id), ['S2','L2','A2','W1','D2','R1']);
   assert.equal(swap('S2', { locked: new Set(['Design lab']) }), null);
   assert.equal(swap('S2', { excluded: new Set(['L2','L3']) }), null);
   assert.equal(swap('S2', { locked: new Set(['Studio']) }), null);
@@ -33,6 +33,11 @@ function reference(target, openOnly, locked) {
   let min = Infinity;
   function visit(i, plan) {
     if (i === current.length) {
+      for (const s of plan) {
+        for (const [group, permitted] of Object.entries(s.requires ?? {})) {
+          if (!plan.some(other => other.group === group && permitted.includes(other.id))) return;
+        }
+      }
       const occupied = new Set();
       for (const s of plan) for (const m of s.meetings) {
         for (let t = m.start; t < m.end; t++) {
@@ -65,4 +70,20 @@ test('every alternative matches exhaustive search with each lock and availabilit
       }
     }
   }
+});
+
+test('a lab can require a lecture even when meeting times do not overlap', () => {
+  assert.equal(overlaps(get('L2'), get('D1')), false);
+  assert.equal(compatible(get('D1'), get('L2')), false);
+  assert.equal(compatible(get('L2'), get('D1')), false);
+  assert.equal(compatible(get('L2'), get('D2')), true);
+  assert.equal(swap('L2', { locked: new Set(['Design']) }), null);
+  assert.equal(swap('S2', { openOnly: true, locked: new Set(['Design']) }), null);
+});
+
+test('unavailable or missing required partners cannot silently pass', () => {
+  const target = { ...get('S4'), requires: { Missing: ['Z'] } };
+  assert.equal(repair(sections, current, target), null);
+  assert.equal(swap('L2', { excluded: new Set(['D2']) }), null);
+  assert.equal(swap('L2', { favorites: new Set(['D1']) }).plan.includes(get('D2')), true);
 });

@@ -98,6 +98,11 @@ function render() {
   if (choice) choice.plan.forEach((s, i) => {
     if (s !== current[i]) add(el('changes'), 'div', s.group + ' ' + current[i].id + ' → ' + s.id);
   });
+  for (const s of choice?.plan ?? []) {
+    for (const [partner, ids] of Object.entries(s.requires ?? {})) {
+      add(el('changes'), 'small', s.id + ' requires ' + partner + ' ' + ids.join(' or ') + '.');
+    }
+  }
   el('apply').disabled = !choice || before;
   el('apply').onclick = () => {
     undo.push(current);

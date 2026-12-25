@@ -20,7 +20,13 @@ test('preview, apply, undo and lock a cascading replacement', async () => {
     assert.equal(ui.changes.children.length, 2);
     ui.open.checked = true;
     ui.open.onchange();
-    assert.equal(ui.changes.children.length, 3);
+    assert.deepEqual(ui.changes.children.map(node => node.textContent), [
+      'Studio S1 → S2',
+      'Design lab L1 → L2',
+      'Algorithms A1 → A2',
+      'Design D1 → D2',
+      'L2 requires Design D2.'
+    ]);
     ui.compare.onclick();
     assert.equal(ui.apply.disabled, true);
     ui.compare.onclick();
