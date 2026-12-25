@@ -63,3 +63,19 @@ aside { min-width: 0 }
 #results button:disabled { opacity: 1; background: #f7f8fb; color: #53607a }
 .reason { display: block; clear: both; padding-top: 4px; font-size: 13px; line-height: 1.4 }
 .warning { color: #804200; border-left: 3px solid #d98a1c; background: #fff6e4; padding: 6px 10px; margin-top: 6px }
+.preference { display: block; margin-top: 14px; font-size: 13px; color: #465673 }
+.preference select { margin-top: 4px; font-size: 14px; color: #152342 }
+.day .original { background: #183867; color: white }
+.day .backup { font-weight: 650; border-left: 3px solid currentColor; padding: 3px }
+.day .direct { background: #dbf6ee; color: #04634e }
+.day .indirect { background: #fff0cd; color: #804400 }
+.day .full { background: #f9e5eb; color: #92304d }
+.day .blocked { background: #eef0f5; color: #515d73; opacity: 1; border-left-style: dotted }
+.day .backup:hover:enabled { outline: 2px solid currentColor; outline-offset: -2px }
+article nav { flex-wrap: wrap }
+#title { overflow-wrap: anywhere; min-width: 0 }
+#week > div:nth-child(7) { position: sticky; left: 0; background: white; z-index: 1 }
+@media(max-width: 990px) {
+  .scroll { scrollbar-width: thin }
+  .scroll::before { content: 'Scroll horizontally to see the full week →'; display: block; margin-top: 10px; color: #53607a; font-size: 12px }
+}
