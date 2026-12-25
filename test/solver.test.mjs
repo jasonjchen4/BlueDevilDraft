@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { sections, initial } from '../src/demo.mjs';
-import { repair, overlaps, compatible } from '../src/solver.mjs';
+import { repair, overlaps, compatible, explainBlock } from '../src/solver.mjs';
 
 const get = id => sections.find(s => s.id === id);
 const current = initial.map(get);
@@ -96,4 +96,44 @@ test('a flexible lab keeps a locked lecture when that lecture is allowed', () =>
     assert.ok(result.plan.includes(get('D1')));
     assert.equal(result.moves, 1); // Only Algorithms conflicts with L2.
   }
+});
+
+test('blocked swaps give actionable advice for direct and cascading conflicts', () => {
+  const why = (id, ...groups) => {
+    const options = {openOnly: true, locked: new Set(groups)};
+    assert.equal(swap(id, options), null);
+    return explainBlock(sections, current, get(id), options);
+  };
+  assert.match(why('S2', 'Design lab'), /Unlock Design lab/);
+  assert.match(why('S2', 'Design'), /Unlock Design to/);
+  assert.match(why('S3'), /full section/);
+  assert.match(why('S2', 'Design', 'Algorithms'), /full section/);
+  assert.match(why('S3', 'Writing'), /other constraints/);
+});
+
+test('every suggested unlock or filter change actually unblocks the demo swap', () => {
+  let suggestions = 0;
+  for (let mask = 0; mask < 2 ** current.length; mask++) {
+    const locked = new Set(current.filter((_, i) => mask & (1 << i)).map(s => s.group));
+    for (const target of sections) {
+      if (current.includes(target) || locked.has(target.group)) continue;
+      for (const openOnly of [false, true]) {
+        if (openOnly && !target.seats) continue;
+        const options = { locked, openOnly };
+        if (swap(target.id, options)) continue;
+        const reason = explainBlock(sections, current, target, options);
+        const unlock = reason.match(/^Unlock (.+) to make/);
+        if (unlock) {
+          const remaining = new Set(locked);
+          assert.ok(remaining.delete(unlock[1]));
+          assert.ok(swap(target.id, { locked: remaining, openOnly }));
+          suggestions++;
+        } else if (reason.includes('Turn off')) {
+          assert.ok(openOnly && swap(target.id, { locked }));
+          suggestions++;
+        }
+      }
+    }
+  }
+  assert.ok(suggestions > 0);
 });

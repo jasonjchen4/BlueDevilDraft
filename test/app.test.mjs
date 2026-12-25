@@ -17,7 +17,8 @@ test('preview, apply, undo and lock a cascading replacement', async () => {
   globalThis.document = { getElementById: id => ui[id], createElement: () => new Element() };
   try {
     await import('../src/app.mjs');
-    assert.equal(ui.changes.children.length, 2);
+    assert.equal(ui.changes.children.length, 3);
+    assert.match(ui.changes.children[2].textContent, /Design lab L3 is full/);
     ui.open.checked = true;
     ui.open.onchange();
     assert.deepEqual(ui.changes.children.map(node => node.textContent), [
@@ -39,6 +40,7 @@ test('preview, apply, undo and lock a cascading replacement', async () => {
     ui.locks.children[1].onclick();
     const blocked = ui.results.children.find(row => row.textContent.startsWith('S2'));
     assert.equal(blocked.disabled, true);
+    assert.match(blocked.children[1].textContent, /Unlock Design lab/);
   } finally {
     delete globalThis.document;
   }
