@@ -1,6 +1,10 @@
 import { repair } from './solver.mjs';
-import { sections, initial, days } from './demo.mjs';
+import { setupEditor } from './editor.mjs';
+import { sections as demo, initial, days } from './demo.mjs';
 
+let sections = demo;
+let editor;
+const label = s => s.code ?? s.id;
 const el = id => document.getElementById(id);
 const get = id => sections.find(s => s.id === id);
 const clock = minutes => Math.floor(minutes / 60) + ':' + String(minutes % 60).padStart(2, '0');
@@ -34,16 +38,21 @@ function calendar(plan) {
   add(week, 'div', '');
   for (const day of days) add(week, 'b', day);
   const hours = add(week, 'div', '');
-  for (let h = 8; h < 18; h++) add(hours, 'small', h + ':00');
+  const times = sections.flatMap(s => s.meetings);
+  const first = Math.min(8, ...times.map(m => Math.floor(m.start / 60)));
+  const last = Math.max(18, ...times.map(m => Math.ceil(m.end / 60)));
+  for (let h = first; h < last; h++) add(hours, 'small', h + ':00');
   for (const day of days) {
     const col = add(week, 'div', '');
     col.className = 'day';
+    col.style.height = (last - first) * 52 + 'px';
     plan.forEach((section, i) => {
       for (const m of section.meetings.filter(m => m.day === day)) {
-        const text = section.group + ' ' + section.id + '\n' + clock(m.start) + '–' + clock(m.end);
+        const text = section.group + ' ' + label(section) + '\n' + clock(m.start) + '–' + clock(m.end);
         const block = add(col, 'button', text, () => select(section.group));
-        block.style.top = (m.start - 480) / 6 + '%';
-        block.style.height = (m.end - m.start) / 6 + '%';
+        block.title = text;
+        block.style.top = (m.start - first * 60) * 100 / ((last - first) * 60) + '%';
+        block.style.height = (m.end - m.start) * 100 / ((last - first) * 60) + '%';
         if (section !== current[i]) block.className = section.id === target ? 'new' : 'moved';
         if (locked.has(section.group)) block.textContent += ' •';
       }
@@ -56,7 +65,7 @@ function render() {
   el('group').replaceChildren();
   el('locks').replaceChildren();
   for (const s of current) {
-    const option = add(el('group'), 'option', s.group + ' · ' + s.id);
+    const option = add(el('group'), 'option', s.group + ' · ' + label(s));
     option.value = s.group;
     option.selected = active === s.group;
     const button = add(el('locks'), 'button', s.group, () => {
@@ -79,7 +88,7 @@ function render() {
   if (locked.has(active)) add(list, 'p', 'Unlock this class to replace it.');
   else if (!results.length) add(list, 'p', 'No other sections match these filters.');
   else for (const { section, result } of results) {
-    const row = add(list, 'button', section.id + ' · ' + slot(section), () => {
+    const row = add(list, 'button', label(section) + ' · ' + slot(section), () => {
       target = section.id;
       before = false;
       render();
@@ -87,7 +96,7 @@ function render() {
     row.disabled = !result;
     row.setAttribute('aria-pressed', String(target === section.id && !!result));
     const cost = !result ? 'Blocked' : result.moves ? 'Move ' + result.moves + ' more' : 'Fits directly';
-    add(row, 'small', cost + ' · ' + (section.seats ? section.seats + ' open' : 'Full'));
+    add(row, 'small', cost + ' · ' + (section.seats ? (section.code ? 'Open' : section.seats + ' open') : 'Full'));
   }
   const choice = results.find(item => item.section.id === target)?.result;
   el('title').textContent = choice && !before ? 'Swap preview' : 'Current week';
@@ -99,18 +108,19 @@ function render() {
   if (choice) choice.plan.forEach((s, i) => {
     if (s === current[i]) return;
     changed.add(s.group);
-    add(el('changes'), 'div', s.group + ' ' + current[i].id + ' → ' + s.id);
+    add(el('changes'), 'div', s.group + ' ' + label(current[i]) + ' → ' + label(s));
   });
   for (const s of choice?.plan ?? []) {
     for (const [partner, ids] of Object.entries(s.requires ?? {})) {
       if (!changed.has(s.group) && !changed.has(partner)) continue;
-      add(el('changes'), 'small', s.id + ' requires ' + partner + ' ' + ids.join(' or ') + '.');
+      add(el('changes'), 'small', label(s) + ' requires ' + partner + ' ' + ids.map(id => label(get(id))).join(' or ') + '.');
     }
   }
   el('apply').disabled = !choice || before;
   el('apply').onclick = () => {
     undo.push(current);
     current = choice.plan;
+    editor?.update(current);
     select(active);
   };
 }
@@ -118,6 +128,19 @@ function render() {
 el('group').onchange = event => select(event.target.value);
 el('open').onchange = () => { before = false; render(); };
 el('compare').onclick = () => { before = !before; render(); };
-el('undo').onclick = () => { current = undo.pop(); select(active); };
-el('reset').onclick = () => location.reload();
+el('undo').onclick = () => { current = undo.pop(); editor?.update(current); select(active); };
+if (el('editor')?.showModal) {
+  editor = setupEditor(plan => {
+    sections = plan.sections;
+    current = plan.current;
+    locked.clear();
+    undo.length = 0;
+    el('source').textContent = 'My schedule · Saved in this browser';
+    el('edit').textContent = 'Edit schedule';
+    el('reset').textContent = 'Delete schedule';
+    el('open').checked = false;
+    select(current[0].group);
+  });
+  el('reset').onclick = editor.clear;
+}
 render();

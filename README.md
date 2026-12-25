@@ -41,3 +41,15 @@ The demo checks weekly meeting conflicts and explicit partner rules. A section c
 - Compare scheduling decisions with students using real registration scenarios.
 
 Keep student schedules, credentials and original course exports outside the public repository. Use fictional examples for new tests.
+
+## Build your own week
+
+Choose **Build my schedule** to start a separate plan. Give lectures, labs and discussions separate names. Each group needs one primary choice. Add backups within that group. Section codes can repeat across groups.
+
+- Each section has a single start and end time shared across its selected weekdays. Times use your entered campus clock values without timezone conversion.
+- Mark a section full manually. Open status is a planning assumption until a live source is connected.
+- Select a specific required partner on a lab or discussion when applicable. **Any section** adds no restriction. The editor supports one explicit partner per section.
+- Save checks the primary schedule for conflicts. Backups can conflict because the solver looks for other sections to move.
+- Custom schedules and applied swaps persist in local storage on this browser. Locks, filters and undo history are temporary. Saving edits clears those temporary choices. Cancel discards unsaved edits. Delete schedule returns to the demo after confirmation.
+
+The app stores one personal plan at a time. Clearing site data removes it. Avoid entering sensitive information on shared devices.
